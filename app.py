@@ -143,7 +143,43 @@ def dashboard():
             except Exception as e:
                 s["profile"] = f"Analysis failed: {e}"
     return render_template_string(DASHBOARD_HTML, sessions=SESSIONS)
+@app.route("/upi", methods=["GET", "POST"])
+def upi_detection():
+    result = ""
 
+    if request.method == "POST":
+        msg = request.form.get("message", "").lower()
+
+        warnings = [
+            "share otp",
+            "share upi pin",
+            "account blocked",
+            "urgent payment",
+            "click unknown link",
+            "screen sharing"
+        ]
+
+        found = [word for word in warnings if word in msg]
+
+        if len(found) >= 3:
+            result = "HIGH RISK - Suspicious message detected"
+        elif len(found) >= 1:
+            result = "MEDIUM RISK - Be careful"
+        else:
+            result = "NO KNOWN WARNING SIGNS FOUND"
+
+    return render_template_string("""
+    <h2>ChameleonAI - UPI Detection</h2>
+    <form method="POST">
+      <textarea name="message"
+      placeholder="Enter suspicious message"
+      rows="5" cols="30"></textarea>
+      <br><br>
+      <button type="submit">Detect</button>
+    </form>
+    <h3>{{ result }}</h3>
+    <a href="/">Back to Home</a>
+    """, result=result)
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
