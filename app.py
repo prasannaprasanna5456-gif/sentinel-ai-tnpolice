@@ -177,9 +177,16 @@ def upi_detection():
       <br><br>
       <button type="submit">Detect</button>
     </form>
-    <h3>{{ result }}</h3>
+        {% if error %}
+      <p style="color:#b91c1c;">{{ error }}</p>
+    {% endif %}
+    {% if result %}
+      <h3>{{ result.level }}</h3>
+      <p>{{ result.reason }}</p>
+    {% endif %}
     <a href="/">Back to Home</a>
-    """, result=result)
+    """, result=result, error=error)
+
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
